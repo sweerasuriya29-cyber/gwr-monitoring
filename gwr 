@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GWR Monitoring — Lanka Rainwater Harvesting Forum</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg:#f4f6f9; --white:#fff; --border:#dde2ea; --text:#1a2332;
+  --muted:#6b7a8d; --accent:#1d6fa4; --accent-bg:#e8f2fa;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:13.5px; }
+
+header { background:var(--white); border-bottom:1px solid var(--border); padding:0 36px; }
+.hdr-top { display:flex; align-items:center; gap:18px; padding:16px 0 12px; border-bottom:1px solid var(--border); }
+.hdr-top img { height:54px; width:auto; }
+.org h1 { font-size:16px; font-weight:700; color:var(--accent); }
+.org p  { font-size:11.5px; color:var(--muted); margin-top:2px; }
+.chips  { padding:10px 0 12px; display:flex; flex-wrap:wrap; gap:6px; }
+.chip   { background:var(--accent-bg); color:var(--accent); border:1px solid #bee3f7; font-size:11px; font-weight:500; padding:3px 9px; border-radius:20px; }
+.chip.ctrl { background:#fdf0ef; color:#c0392b; border-color:#f5c6c2; }
+
+nav { background:var(--white); border-bottom:2px solid var(--border); padding:0 36px; display:flex; }
+nav button { background:none; border:none; border-bottom:2.5px solid transparent; margin-bottom:-2px;
+  color:var(--muted); font-family:'Inter',sans-serif; font-size:13px; font-weight:500;
+  padding:11px 15px; cursor:pointer; transition:color .15s,border-color .15s; white-space:nowrap; }
+nav button:hover { color:var(--text); }
+nav button.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+
+main { padding:26px 36px; }
+.tab { display:none; }
+.tab.active { display:block; }
+
+.sec-hdr { margin-bottom:18px; }
+.sec-hdr h2 { font-size:15px; font-weight:700; margin-bottom:4px; }
+.sec-hdr p  { font-size:12.5px; color:var(--muted); max-width:760px; line-height:1.6; }
+
+.card { background:var(--white); border:1px solid var(--border); border-radius:10px;
+  padding:20px 22px; margin-bottom:22px; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+.card-title { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;
+  letter-spacing:.7px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.card-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.card canvas { width:100% !important; height:300px !important; }
+
+.legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.leg-item { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); font-weight:500; }
+.leg-swatch { width:22px; height:3px; border-radius:2px; flex-shrink:0; }
+
+.sub-title { font-size:11.5px; font-weight:600; color:var(--muted); text-transform:uppercase;
+  letter-spacing:.7px; margin:4px 0 14px; }
+
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(350px,1fr)); gap:14px; }
+.wcard { background:var(--white); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.wcard:hover { border-color:#b0c4d8; }
+.wcard-hdr { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.wcard-id { font-size:12.5px; font-weight:700; }
+.wcard-name { font-size:11px; color:var(--muted); }
+.wcard canvas { width:100% !important; height:170px !important; }
+
+.tbl-wrap { background:var(--white); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+thead { background:#f0f3f7; }
+th { text-align:left; padding:9px 13px; font-weight:600; color:var(--muted); font-size:11px;
+  text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid var(--border); }
+td { padding:7px 13px; border-bottom:1px solid #f0f3f7; }
+tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#f8fafc; }
+.ctrl-row td { color:#c0392b; font-weight:500; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <img src="data:image/jpeg;base64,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" alt="LRWHF Logo"/>
+    <div class="org">
+      <h1>Lanka Rainwater Harvesting Forum</h1>
+      <p>Groundwater Recharge Monitoring Programme &middot; Kurunegala District, Sri Lanka</p>
+      <p>Ehatuwewa DSD &middot; Diulgane GND &middot; Monitoring Period: Oct 2025 &ndash; Jun 2026</p>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">HH01 &middot; Well 7 &middot; H.M.Chandana Herath</span>
+    <span class="chip">HH02 &middot; Well 1 &middot; H.M.Subasingha</span>
+    <span class="chip">HH03 &middot; Well 2 &middot; H.M.Jayasingha</span>
+    <span class="chip">HH04 &middot; Well 4 &middot; M.M.Sumanawathi</span>
+    <span class="chip">HH05 &middot; Well 6 &middot; Munasinghe Herath</span>
+    <span class="chip">HH06 &middot; Well 5 &middot; Somachchandra Menikke</span>
+    <span class="chip">HH07 &middot; Well 8 &middot; W.M.Ratnayaka</span>
+    <span class="chip">HH08 &middot; Well 3 &middot; I.M.Wanninayaka</span>
+    <span class="chip ctrl">HH09 &middot; Control (no recharge) &middot; Ratnayaka</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab(event,'ph')">pH</button>
+  <button onclick="showTab(event,'ec')">EC (&mu;S/cm)</button>
+  <button onclick="showTab(event,'tds')">TDS (mg/L)</button>
+  <button onclick="showTab(event,'temp')">Temperature (&deg;C)</button>
+  <button onclick="showTab(event,'wl')">Water Level (cm)</button>
+  <button onclick="showTab(event,'data')">Data Table</button>
+</nav>
+
+<main>
+<div id="tab-ph" class="tab active">
+  <div class="sec-hdr"><h2>pH over Time</h2>
+  <p>pH measures acidity/alkalinity (7 = neutral). WHO guideline: 6.5&ndash;8.5. Most recharge wells start alkaline (~8.5&ndash;8.8) and trend toward neutral, consistent with dilution from infiltrating rainwater. Orange dashed line marks WHO upper limit.</p></div>
+  <div class="card"><div class="card-title">All Wells &mdash; Compiled Overview</div><canvas id="c-ph"></canvas><div class="legend" id="leg-ph"></div></div>
+  <div class="sub-title">Individual Wells &mdash; same Y-axis scale across all charts</div>
+  <div class="grid" id="g-ph"></div>
+</div>
+<div id="tab-ec" class="tab">
+  <div class="sec-hdr"><h2>Electrical Conductivity (EC) over Time</h2>
+  <p>EC (&mu;S/cm) reflects dissolved ion concentration. Decreasing EC in recharge wells suggests dilution with fresh rainwater. WHO guideline: &le;2500 &mu;S/cm. HH06 shows the strongest downward trend.</p></div>
+  <div class="card"><div class="card-title">All Wells &mdash; Compiled Overview</div><canvas id="c-ec"></canvas><div class="legend" id="leg-ec"></div></div>
+  <div class="sub-title">Individual Wells &mdash; same Y-axis scale across all charts</div>
+  <div class="grid" id="g-ec"></div>
+</div>
+<div id="tab-tds" class="tab">
+  <div class="sec-hdr"><h2>Total Dissolved Solids (TDS) over Time</h2>
+  <p>TDS (mg/L) measures overall dissolved load. WHO acceptable: 600 mg/L; max permissible: 1000 mg/L. Orange dashed line marks the 600 mg/L threshold. Several wells remain above acceptable levels.</p></div>
+  <div class="card"><div class="card-title">All Wells &mdash; Compiled Overview</div><canvas id="c-tds"></canvas><div class="legend" id="leg-tds"></div></div>
+  <div class="sub-title">Individual Wells &mdash; same Y-axis scale across all charts</div>
+  <div class="grid" id="g-tds"></div>
+</div>
+<div id="tab-temp" class="tab">
+  <div class="sec-hdr"><h2>Water Temperature (&deg;C) over Time</h2>
+  <p>Groundwater temperature reflects seasonal variation. The warmer March&ndash;April readings align with Sri Lanka's dry season. Cooler Oct&ndash;Dec readings correspond to the northeast monsoon period.</p></div>
+  <div class="card"><div class="card-title">All Wells &mdash; Compiled Overview</div><canvas id="c-temp"></canvas><div class="legend" id="leg-temp"></div></div>
+  <div class="sub-title">Individual Wells &mdash; same Y-axis scale across all charts</div>
+  <div class="grid" id="g-temp"></div>
+</div>
+<div id="tab-wl" class="tab">
+  <div class="sec-hdr"><h2>Water Level (cm) over Time</h2>
+  <p>Water level indicates groundwater volume in each well. Rising levels suggest effective recharge. Most wells peak around March&ndash;April 2026 before declining slightly into the southwest monsoon season.</p></div>
+  <div class="card"><div class="card-title">All Wells &mdash; Compiled Overview</div><canvas id="c-wl"></canvas><div class="legend" id="leg-wl"></div></div>
+  <div class="sub-title">Individual Wells &mdash; same Y-axis scale across all charts</div>
+  <div class="grid" id="g-wl"></div>
+</div>
+<div id="tab-data" class="tab">
+  <div class="sec-hdr"><h2>Complete Monitoring Records</h2>
+  <p>All readings sorted by date. Control well (HH09, shown in red) has no recharge system and serves as baseline.</p></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Well</th><th>Household</th><th>Date</th><th>Temp (&deg;C)</th><th>pH</th><th>EC (&mu;S/cm)</th><th>TDS (mg/L)</th><th>Water Level (cm)</th></tr></thead>
+      <tbody id="tbod"></tbody>
+    </table>
+  </div>
+</div>
+</main>
+
+<script>
+var WELLS = [
+  {id:"HH01",label:"HH01 · Well 7",name:"H.M.Chandana Herath",color:"#1d6fa4",ctrl:false,data:[
+    {date:"2026-01-09",temp:29.8,ph:8.8,ec:890,tds:440,wl:130},
+    {date:"2026-02-01",temp:31.3,ph:8.6,ec:670,tds:138,wl:200},
+    {date:"2026-02-16",temp:29.9,ph:8.2,ec:660,tds:328,wl:251},
+    {date:"2026-03-11",temp:30.0,ph:8.0,ec:662,tds:330,wl:298},
+    {date:"2026-04-08",temp:32.4,ph:7.7,ec:656,tds:332,wl:370},
+    {date:"2026-05-04",temp:31.0,ph:7.8,ec:700,tds:348,wl:350},
+    {date:"2026-05-17",temp:30.0,ph:7.7,ec:770,tds:380,wl:301},
+    {date:"2026-06-08",temp:30.0,ph:7.7,ec:800,tds:402,wl:210},
+    {date:"2026-06-16",temp:30.4,ph:7.4,ec:984,tds:493,wl:200}
+  ]},
+  {id:"HH02",label:"HH02 · Well 1",name:"H.M.Subasingha",color:"#2a9d8f",ctrl:false,data:[
+    {date:"2025-10-16",temp:27.0,ph:8.6,ec:1350,tds:676,wl:124},
+    {date:"2025-11-16",temp:27.8,ph:8.6,ec:1200,tds:599,wl:86},
+    {date:"2025-12-07",temp:27.5,ph:8.0,ec:1080,tds:550,wl:80},
+    {date:"2026-01-09",temp:28.2,ph:8.2,ec:1220,tds:600,wl:110},
+    {date:"2026-02-01",temp:32.4,ph:7.8,ec:1250,tds:624,wl:200},
+    {date:"2026-02-16",temp:32.2,ph:7.8,ec:1262,tds:630,wl:210},
+    {date:"2026-03-11",temp:32.0,ph:7.7,ec:1280,tds:636,wl:230},
+    {date:"2026-04-08",temp:32.5,ph:7.7,ec:1215,tds:605,wl:245},
+    {date:"2026-05-04",temp:31.0,ph:7.8,ec:1080,tds:542,wl:210},
+    {date:"2026-05-17",temp:30.0,ph:7.7,ec:930,tds:460,wl:176},
+    {date:"2026-06-08",temp:30.6,ph:7.8,ec:816,tds:400,wl:200},
+    {date:"2026-06-16",temp:30.0,ph:7.9,ec:686,tds:343,wl:190}
+  ]},
+  {id:"HH03",label:"HH03 · Well 2",name:"H.M.Jayasingha",color:"#e76f51",ctrl:false,data:[
+    {date:"2025-10-16",temp:27.0,ph:8.4,ec:1730,tds:540,wl:240},
+    {date:"2025-11-16",temp:27.6,ph:8.5,ec:1123,tds:580,wl:200},
+    {date:"2025-12-07",temp:27.2,ph:8.0,ec:900,tds:448,wl:150},
+    {date:"2026-01-09",temp:30.0,ph:8.2,ec:1000,tds:502,wl:208},
+    {date:"2026-02-01",temp:30.4,ph:8.0,ec:1050,tds:520,wl:262},
+    {date:"2026-02-16",temp:31.0,ph:8.2,ec:1100,tds:550,wl:300},
+    {date:"2026-03-11",temp:32.9,ph:8.0,ec:1110,tds:550,wl:320},
+    {date:"2026-04-08",temp:33.0,ph:7.6,ec:1123,tds:562,wl:327},
+    {date:"2026-05-04",temp:32.0,ph:7.7,ec:1110,tds:560,wl:250},
+    {date:"2026-05-17",temp:30.0,ph:7.8,ec:1100,tds:555,wl:218},
+    {date:"2026-06-08",temp:30.2,ph:7.8,ec:1128,tds:556,wl:200},
+    {date:"2026-06-16",temp:30.1,ph:7.9,ec:1188,tds:594,wl:180}
+  ]},
+  {id:"HH04",label:"HH04 · Well 4",name:"M.M.Sumanawathi",color:"#6a4c93",ctrl:false,data:[
+    {date:"2025-10-16",temp:29.5,ph:8.4,ec:1200,tds:596,wl:200},
+    {date:"2025-11-16",temp:29.5,ph:8.2,ec:957,tds:480,wl:192},
+    {date:"2025-12-07",temp:29.7,ph:8.2,ec:840,tds:420,wl:100},
+    {date:"2026-01-09",temp:30.0,ph:8.4,ec:868,tds:430,wl:148},
+    {date:"2026-02-01",temp:29.8,ph:8.4,ec:874,tds:435,wl:210},
+    {date:"2026-02-16",temp:30.2,ph:8.2,ec:936,tds:462,wl:200},
+    {date:"2026-03-11",temp:30.0,ph:8.0,ec:1082,tds:540,wl:220},
+    {date:"2026-04-08",temp:32.8,ph:7.3,ec:1124,tds:561,wl:235},
+    {date:"2026-05-04",temp:30.4,ph:8.0,ec:1100,tds:548,wl:230},
+    {date:"2026-05-17",temp:30.0,ph:8.0,ec:1100,tds:545,wl:220},
+    {date:"2026-06-08",temp:30.0,ph:7.7,ec:1246,tds:610,wl:195},
+    {date:"2026-06-16",temp:29.8,ph:7.6,ec:1104,tds:550,wl:200}
+  ]},
+  {id:"HH05",label:"HH05 · Well 6",name:"Munasinghe Herath",color:"#457b9d",ctrl:false,data:[
+    {date:"2025-12-07",temp:27.2,ph:8.6,ec:1000,tds:500,wl:105},
+    {date:"2026-01-09",temp:27.2,ph:8.8,ec:1050,tds:510,wl:142},
+    {date:"2026-02-01",temp:27.8,ph:8.7,ec:1096,tds:550,wl:200},
+    {date:"2026-02-16",temp:29.2,ph:8.0,ec:1000,tds:548,wl:170},
+    {date:"2026-03-11",temp:30.0,ph:8.2,ec:880,tds:435,wl:134},
+    {date:"2026-04-08",temp:33.0,ph:7.7,ec:705,tds:354,wl:120},
+    {date:"2026-05-04",temp:30.1,ph:7.7,ec:788,tds:394,wl:180},
+    {date:"2026-05-17",temp:30.1,ph:7.8,ec:836,tds:420,wl:220},
+    {date:"2026-06-08",temp:30.0,ph:7.6,ec:1100,tds:552,wl:210},
+    {date:"2026-06-16",temp:29.8,ph:7.7,ec:1106,tds:554,wl:200}
+  ]},
+  {id:"HH06",label:"HH06 · Well 5",name:"Somachchandra Menikke",color:"#2d6a4f",ctrl:false,data:[
+    {date:"2025-12-07",temp:27.0,ph:8.8,ec:886,tds:440,wl:120},
+    {date:"2026-01-09",temp:27.2,ph:8.7,ec:912,tds:450,wl:152},
+    {date:"2026-02-01",temp:27.8,ph:8.8,ec:784,tds:394,wl:200},
+    {date:"2026-02-16",temp:29.6,ph:8.2,ec:732,tds:364,wl:228},
+    {date:"2026-03-11",temp:30.1,ph:8.0,ec:602,tds:300,wl:256},
+    {date:"2026-04-08",temp:32.8,ph:7.9,ec:656,tds:332,wl:290},
+    {date:"2026-05-04",temp:31.0,ph:7.7,ec:500,tds:252,wl:250},
+    {date:"2026-05-17",temp:30.8,ph:7.8,ec:470,tds:234,wl:235},
+    {date:"2026-06-08",temp:30.0,ph:8.0,ec:382,tds:190,wl:218},
+    {date:"2026-06-16",temp:29.8,ph:8.0,ec:293,tds:176,wl:200}
+  ]},
+  {id:"HH07",label:"HH07 · Well 8",name:"W.M.Ratnayaka",color:"#b5850a",ctrl:false,data:[
+    {date:"2026-01-09",temp:27.8,ph:8.2,ec:1190,tds:600,wl:180},
+    {date:"2026-02-01",temp:28.6,ph:8.2,ec:1150,tds:576,wl:192},
+    {date:"2026-02-16",temp:29.2,ph:8.4,ec:1186,tds:590,wl:206},
+    {date:"2026-03-11",temp:30.2,ph:8.2,ec:1200,tds:600,wl:222},
+    {date:"2026-04-08",temp:32.4,ph:8.0,ec:1220,tds:630,wl:230},
+    {date:"2026-05-04",temp:31.0,ph:8.0,ec:1180,tds:588,wl:226},
+    {date:"2026-05-17",temp:31.2,ph:7.8,ec:1112,tds:550,wl:218},
+    {date:"2026-06-08",temp:30.0,ph:7.7,ec:1062,tds:530,wl:216},
+    {date:"2026-06-16",temp:30.0,ph:7.8,ec:1002,tds:500,wl:200}
+  ]},
+  {id:"HH08",label:"HH08 · Well 3",name:"I.M.Wanninayaka",color:"#c45c1a",ctrl:false,data:[
+    {date:"2025-10-16",temp:27.8,ph:8.2,ec:1668,tds:827,wl:200},
+    {date:"2025-11-16",temp:27.5,ph:8.4,ec:1320,tds:660,wl:150},
+    {date:"2025-12-07",temp:27.0,ph:8.2,ec:900,tds:440,wl:100},
+    {date:"2026-01-09",temp:28.0,ph:8.4,ec:1100,tds:548,wl:180},
+    {date:"2026-02-01",temp:28.6,ph:8.2,ec:1333,tds:658,wl:220},
+    {date:"2026-02-16",temp:28.8,ph:8.0,ec:1520,tds:748,wl:248},
+    {date:"2026-03-11",temp:30.0,ph:8.2,ec:1200,tds:596,wl:276},
+    {date:"2026-04-08",temp:32.8,ph:7.9,ec:1000,tds:500,wl:290},
+    {date:"2026-05-04",temp:31.0,ph:8.0,ec:894,tds:446,wl:270},
+    {date:"2026-05-17",temp:30.2,ph:8.0,ec:774,tds:385,wl:250},
+    {date:"2026-06-08",temp:30.2,ph:7.9,ec:680,tds:342,wl:222},
+    {date:"2026-06-16",temp:30.3,ph:7.9,ec:579,tds:377,wl:150}
+  ]},
+  {id:"HH09",label:"HH09 · Control",name:"Ratnayaka (Control)",color:"#c0392b",ctrl:true,data:[
+    {date:"2026-03-11",temp:30.0,ph:8.2,ec:1120,tds:560,wl:222},
+    {date:"2026-04-08",temp:32.9,ph:7.3,ec:1028,tds:516,wl:230},
+    {date:"2026-05-04",temp:31.1,ph:7.0,ec:1040,tds:518,wl:220},
+    {date:"2026-05-17",temp:31.2,ph:7.6,ec:1020,tds:508,wl:222},
+    {date:"2026-06-08",temp:30.0,ph:7.8,ec:1000,tds:500,wl:210},
+    {date:"2026-06-16",temp:30.2,ph:7.7,ec:1004,tds:508,wl:200}
+  ]}
+];
+
+var PARAMS = {
+  ph:   {key:"ph",  label:"pH",            unit:"",       yMin:6.5, yMax:9.5,  ref:8.5,  refLabel:"WHO max 8.5"},
+  ec:   {key:"ec",  label:"EC (μS/cm)",unit:"μS/cm",yMin:0,yMax:2000,ref:null},
+  tds:  {key:"tds", label:"TDS (mg/L)",    unit:"mg/L",   yMin:0,   yMax:900,  ref:600,  refLabel:"WHO acceptable 600 mg/L"},
+  temp: {key:"temp",label:"Temp (°C)",unit:"°C",yMin:25,  yMax:35,   ref:null},
+  wl:   {key:"wl",  label:"Water Level (cm)",unit:"cm",   yMin:0,   yMax:420,  ref:null}
+};
+
+var charts = {};
+
+function fmtDate(d) {
+  var dt = new Date(d);
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return dt.getUTCDate() + " " + months[dt.getUTCMonth()] + " " + String(dt.getUTCFullYear()).slice(2);
+}
+
+function hex2rgba(hex, a) {
+  var r = parseInt(hex.slice(1,3),16);
+  var g = parseInt(hex.slice(3,5),16);
+  var b = parseInt(hex.slice(5,7),16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
+
+function calcTrend(pts) {
+  var n = pts.length;
+  if (n < 2) { return pts.map(function(p){ return {x:p.x, y:p.y}; }); }
+  var sumX=0, sumY=0, sumXY=0, sumX2=0;
+  for (var i=0; i<n; i++) {
+    sumX += i;
+    sumY += pts[i].y;
+    sumXY += i * pts[i].y;
+    sumX2 += i * i;
+  }
+  var denom = n*sumX2 - sumX*sumX;
+  if (denom === 0) { return pts.map(function(p){ return {x:p.x, y:p.y}; }); }
+  var m = (n*sumXY - sumX*sumY) / denom;
+  var b = (sumY - m*sumX) / n;
+  return pts.map(function(p, i) {
+    return {x: p.x, y: Math.round((m*i + b) * 1000) / 1000};
+  });
+}
+
+function getPts(well, key) {
+  var sorted = well.data.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  return sorted.map(function(d){ return {x: fmtDate(d.date), y: d[key]}; });
+}
+
+function makeCompiledChart(pk) {
+  var cfg = PARAMS[pk];
+  var el = document.getElementById("c-" + pk);
+  if (!el) return;
+
+  var allDates = [];
+  WELLS.forEach(function(w) {
+    w.data.forEach(function(d){ if (allDates.indexOf(d.date) < 0) allDates.push(d.date); });
+  });
+  allDates.sort();
+  var labels = allDates.map(fmtDate);
+
+  var datasets = [];
+  WELLS.forEach(function(w) {
+    var pts = getPts(w, cfg.key);
+    var tpts = calcTrend(pts);
+    datasets.push({
+      label: w.label,
+      data: pts,
+      borderColor: w.color,
+      backgroundColor: hex2rgba(w.color, 0.06),
+      borderWidth: w.ctrl ? 2.5 : 1.8,
+      borderDash: w.ctrl ? [8,4] : [],
+      pointRadius: 3.5,
+      pointHoverRadius: 6,
+      tension: 0.3,
+      fill: false
+    });
+    datasets.push({
+      label: w.id + " trend",
+      data: tpts,
+      borderColor: hex2rgba(w.color, 0.38),
+      borderWidth: 1.2,
+      borderDash: [5,5],
+      pointRadius: 0,
+      tension: 0,
+      fill: false
+    });
+  });
+
+  var id = "C" + pk;
+  if (charts[id]) { charts[id].destroy(); }
+
+  var plugins = [];
+  if (cfg.ref !== null) {
+    var refVal = cfg.ref;
+    var refLbl = cfg.refLabel;
+    plugins.push({
+      id: "refLine_" + pk,
+      afterDraw: function(chart) {
+        var ctx2 = chart.ctx;
+        var yScale = chart.scales.y;
+        var xScale = chart.scales.x;
+        var y = yScale.getPixelForValue(refVal);
+        ctx2.save();
+        ctx2.setLineDash([7,4]);
+        ctx2.strokeStyle = "rgba(190,120,0,0.6)";
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        ctx2.moveTo(xScale.left, y);
+        ctx2.lineTo(xScale.right, y);
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+        ctx2.fillStyle = "rgba(160,100,0,0.85)";
+        ctx2.font = "10px Inter,sans-serif";
+        ctx2.textAlign = "right";
+        ctx2.fillText(refLbl, xScale.right - 4, y - 4);
+        ctx2.restore();
+      }
+    });
+  }
+
+  charts[id] = new Chart(el, {
+    type: "line",
+    plugins: plugins,
+    data: {labels: labels, datasets: datasets},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {mode:"nearest", intersect:false},
+      plugins: {
+        legend: {display: false},
+        tooltip: {
+          filter: function(item) { return item.dataset.label.indexOf("trend") < 0; },
+          callbacks: {
+            label: function(c) { return " " + c.dataset.label + ": " + c.parsed.y + " " + cfg.unit; }
+          }
+        }
+      },
+      scales: {
+        x: {ticks:{color:"#6b7a8d",font:{size:10},maxRotation:40}, grid:{color:"#f0f3f7"}},
+        y: {
+          min: cfg.yMin, max: cfg.yMax,
+          ticks: {color:"#6b7a8d", font:{size:10}},
+          grid: {color:"#f0f3f7"},
+          title: {display:true, text:cfg.label, color:"#6b7a8d", font:{size:11}}
+        }
+      }
+    }
+  });
+
+  var legEl = document.getElementById("leg-" + pk);
+  if (legEl) {
+    legEl.innerHTML = WELLS.map(function(w) {
+      var dash = w.ctrl ? "border-top:2px dashed "+w.color+";background:transparent;height:0;margin-top:6px;" : "background:"+w.color+";";
+      return '<div class="leg-item"><div class="leg-swatch" style="'+dash+'"></div>' + w.label + (w.ctrl?" ⚠ control":"") + '</div>';
+    }).join("");
+  }
+}
+
+function makeIndividualCharts(pk) {
+  var cfg = PARAMS[pk];
+  var grid = document.getElementById("g-" + pk);
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  WELLS.forEach(function(w) {
+    var pts = getPts(w, cfg.key);
+    var tpts = calcTrend(pts);
+    var cid = "i-" + pk + "-" + w.id;
+
+    var card = document.createElement("div");
+    card.className = "wcard";
+    card.innerHTML =
+      '<div class="wcard-hdr">' +
+        '<span class="wcard-id" style="color:' + w.color + '">' + w.label + (w.ctrl ? ' <small style="font-size:10px;font-weight:400;color:#c0392b">(Control)</small>' : '') + '</span>' +
+        '<span class="wcard-name">' + w.name + '</span>' +
+      '</div>' +
+      '<canvas id="' + cid + '"></canvas>';
+    grid.appendChild(card);
+
+    var iid = "I" + pk + w.id;
+    if (charts[iid]) { charts[iid].destroy(); }
+
+    charts[iid] = new Chart(document.getElementById(cid), {
+      type: "line",
+      data: {
+        labels: pts.map(function(p){ return p.x; }),
+        datasets: [
+          {label: cfg.label, data: pts,
+           borderColor: w.color, backgroundColor: hex2rgba(w.color, 0.08),
+           borderWidth: 2, borderDash: w.ctrl ? [7,4] : [],
+           pointRadius: 3.5, tension: 0.3, fill: true},
+          {label: "Trend", data: tpts,
+           borderColor: hex2rgba(w.color, 0.42), borderWidth: 1.3,
+           borderDash: [5,4], pointRadius: 0, tension: 0, fill: false}
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {display:false},
+          tooltip: {callbacks:{label:function(c){return " "+c.dataset.label+": "+c.parsed.y+" "+cfg.unit;}}}
+        },
+        scales: {
+          x: {ticks:{color:"#6b7a8d",font:{size:9},maxRotation:40}, grid:{color:"#f0f3f7"}},
+          y: {
+            min: cfg.yMin, max: cfg.yMax,
+            ticks:{color:"#6b7a8d",font:{size:9}},
+            grid:{color:"#f0f3f7"},
+            title:{display:true,text:cfg.label,color:"#6b7a8d",font:{size:10}}
+          }
+        }
+      }
+    });
+  });
+}
+
+function buildTable() {
+  var rows = [];
+  WELLS.forEach(function(w) {
+    w.data.forEach(function(d){ rows.push({w:w, d:d}); });
+  });
+  rows.sort(function(a,b){ return a.d.date < b.d.date ? -1 : 1; });
+  document.getElementById("tbod").innerHTML = rows.map(function(r) {
+    return '<tr class="'+(r.w.ctrl?"ctrl-row":"")+'">' +
+      '<td style="color:'+r.w.color+';font-weight:600">'+r.w.id+'</td>' +
+      '<td>'+r.w.name+'</td>' +
+      '<td>'+fmtDate(r.d.date)+'</td>' +
+      '<td>'+r.d.temp+'</td>' +
+      '<td>'+r.d.ph+'</td>' +
+      '<td>'+r.d.ec+'</td>' +
+      '<td>'+r.d.tds+'</td>' +
+      '<td>'+r.d.wl+'</td>' +
+    '</tr>';
+  }).join("");
+}
+
+var rendered = {};
+function showTab(evt, name) {
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+  document.querySelectorAll("nav button").forEach(function(b){ b.classList.remove("active"); });
+  document.getElementById("tab-"+name).classList.add("active");
+  evt.currentTarget.classList.add("active");
+  if (name === "data") { buildTable(); return; }
+  if (!rendered[name]) {
+    rendered[name] = true;
+    setTimeout(function(){ makeCompiledChart(name); makeIndividualCharts(name); }, 50);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  rendered["ph"] = true;
+  setTimeout(function(){ makeCompiledChart("ph"); makeIndividualCharts("ph"); }, 150);
+});
+</script>
+</body>
+</html>
